@@ -28,3 +28,8 @@ In `src/main/java/dev/svenehrke/demo/inbound/web`:
 - `PersonEventName`: the events that tie the rows together. After a save the server sends `PERSON_UPDATED` in
   `HX-Trigger`, and the open rows fetch themselves again.
 - `infra/DevReloadSSE` with `js/dev.js`: in dev mode, the browser reloads by itself after a change.
+
+## License
+
+[Apache 2.0](LICENSE). The libraries under `src/main/resources/META-INF/resources` (htmx, hyperscript, Alpine, Bulma)
+have their own licenses.
