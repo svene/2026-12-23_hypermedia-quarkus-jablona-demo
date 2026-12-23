@@ -1,0 +1,39 @@
+package dev.svenehrke.demo.inbound.web;
+
+import static io.github.svene.jhtml.Html.each;
+
+import io.github.svene.jhtml.Html;
+
+final class PersonTable {
+
+static Html render(PersonTableModel vm) { return html`
+	<div id="result-table">
+		<table class="table">
+			<thead>
+			<tr>
+				<td colspan="5">
+					<form id="bulkDeleteForm" hx-delete="${WebApiConsts.DELETE}">
+						<button type="submit" class="button">
+							<span class="icon"><i class="material-icons">delete</i></span>
+							<span>Delete</span>
+						</button>
+					</form>
+				</td>
+			</tr>
+			<tr>
+				<th></th>
+				<th>Firstname</th>
+				<th>Lastname</th>
+				<th>Street</th>
+				<th></th>
+			</tr>
+			</thead>
+			<tbody>
+			${each(vm.people(), PersonRow::render)}
+			</tbody>
+		</table>
+		<div>${vm.people().size()} of total ${vm.total()}</div>
+
+	</div>
+`; }
+}

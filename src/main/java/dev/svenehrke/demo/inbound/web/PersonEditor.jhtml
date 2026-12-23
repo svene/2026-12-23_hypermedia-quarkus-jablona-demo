@@ -1,0 +1,76 @@
+package dev.svenehrke.demo.inbound.web;
+
+import io.github.svene.jhtml.Html;
+
+/**
+ * The Save button PUTs to updatePerson and expects the backend to answer with a PERSON_UPDATED(id) event;
+ * hx-swap="none" leaves the DOM to the template elements that listen for that event.
+ */
+final class PersonEditor {
+
+static Html render(PersonEditModel vm) { return html`
+	<tr id="row-${vm.id()}-edit">
+		<template
+			hx-trigger="${PersonEventName.PersonEditor_CloseRequested}[detail.id == ${vm.id()}] from:'closest tr'"
+			hx-target="closest tr"
+			hx-swap="outerHTML"
+			hx-get="${PersonRouteName.PersonDetailsCard.url(vm.id())}"
+		></template>
+		<template
+			hx-trigger="${PersonEventName.PERSON_UPDATED}[detail.id === ${vm.id()}] from:'closest tr'"
+			hx-target="closest tr"
+			hx-swap="outerHTML"
+			hx-get="${PersonRouteName.PersonDetailsCard.url(vm.id())}"
+		></template>
+		<td colspan="4" style="padding: 0px">
+			<div class="card p-5 my-2">
+				<form>
+					<div class="fixed-grid">
+						<div class="grid">
+							<div class="cell">
+								<div class="field">
+									<label class="label">Firstname</label>
+									<div class="control">
+										<input class="input" type="text" name="firstName" value="${vm.firstName()}"></input>
+									</div>
+								</div>
+							</div>
+							<div class="cell">
+								<div class="field">
+									<label class="label">Lastname</label>
+									<div class="control">
+										<input class="input" type="text" name="lastName" value="${vm.lastName()}"></input>
+									</div>
+								</div>
+							</div>
+							<div class="cell">
+								<div class="field">
+									<label class="label">Street</label>
+									<div class="control">
+										<input class="input" type="text" name="streetName" value="${vm.streetName()}"></input>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+					<nav class="level">
+						<button
+							class="level-item button"
+							_="on click halt the event then send ${PersonEventName.PersonEditor_CloseRequested.hyperscript()}(id:${vm.id()})"
+						>&lt; Back
+						</button>
+						<button
+							type="submit"
+							class="level-item button is-primary"
+							hx-trigger="click consume"
+							hx-put="${WebApiConsts.personUrl(vm.id())}"
+							hx-swap="none"
+						>Save
+						</button>
+					</nav>
+				</form>
+			</div>
+		</td>
+	</tr>
+`; }
+}

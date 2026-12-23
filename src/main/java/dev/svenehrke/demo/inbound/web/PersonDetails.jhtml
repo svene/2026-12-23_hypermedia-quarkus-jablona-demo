@@ -1,0 +1,11 @@
+package dev.svenehrke.demo.inbound.web;
+
+import io.github.svene.jhtml.Html;
+
+final class PersonDetails {
+
+static Html render(PersonDetailModel vm) { return html`
+	${PersonDetailsRow.render(vm)}
+	${PersonDetailsCard.render(vm)}
+`; }
+}
