@@ -23,7 +23,8 @@ public class PersonActionResource {
 	@Path(WebApiConsts.PERSON)
 	@Consumes(MediaType.APPLICATION_FORM_URLENCODED)
 	public Response updatePerson(@PathParam("id") int id, @BeanParam PersonEditForm personEditForm) {
-		peopleService.updatePerson(id, personEditForm.toModel(id));
+		if (!personEditForm.isComplete()) throw new BadRequestException("A field is missing");
+		if (peopleService.updatePerson(id, personEditForm.toModel(id)) == 0) throw new NotFoundException("Unknown person");
 		return Response
 			.ok()
 			.header(

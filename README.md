@@ -12,10 +12,11 @@ Needs Java 25.
 |---|---|
 | Dev mode | `mvn compile quarkus:dev`, then <http://localhost:8080> |
 | Package and run | `mvn package && java -jar target/quarkus-app/quarkus-run.jar` |
-| Browser tests | `cd playwright && npm ci && npm test` |
+| Browser tests | `cd playwright && npm ci && npx playwright install chromium && npm test` |
 
-The browser tests are the original ones and the only thing here that needs Node. They build the app and start it on
-port 8080 with a freshly seeded in-memory database.
+The browser tests are the original ones plus one for each bug fixed since, and the only thing here that needs Node. They
+build the app and start it on port 8080, which must be free, with a freshly seeded in-memory database. Chromium has to be
+installed only once.
 
 ## Where things are
 

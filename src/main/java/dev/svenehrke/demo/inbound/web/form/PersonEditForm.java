@@ -17,6 +17,11 @@ public class PersonEditForm {
 	@FormParam("streetName")
 	public String streetName;
 
+	public boolean isComplete() {
+		return firstName != null && lastName != null && streetName != null;
+	}
+
 	public PersonEditModel toModel(int idFromPath) {
 		return new PersonEditModel(idFromPath, firstName, lastName, streetName);
-	}}
+	}
+}

@@ -57,6 +57,7 @@ static Html render(PersonEditModel vm) { return html`
 					</div>
 					<nav class="level">
 						<button
+							type="button"
 							class="level-item button"
 							_="on click halt the event then send ${identifier(PersonEventName.PersonEditor_CloseRequested)}(id:${vm.id()})"
 						>&lt; Back

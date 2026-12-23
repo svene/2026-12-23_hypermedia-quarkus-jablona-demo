@@ -58,7 +58,7 @@ public class H2PeopleRepository implements PeopleRepository {
 		String sql = """
                 SELECT id, firstname, lastname, streetname
                 FROM Person
-                WHERE firstname LIKE ? OR lastname LIKE ? OR streetname LIKE ?
+                WHERE firstname ILIKE ? OR lastname ILIKE ?
                 LIMIT 20
                 """;
 		List<PersonTableRowModel> rows = new ArrayList<>();
@@ -71,7 +71,6 @@ public class H2PeopleRepository implements PeopleRepository {
 				String param = "%" + search + "%";
 				stmt.setString(1, param);
 				stmt.setString(2, param);
-				stmt.setString(3, param);
 				try (ResultSet rs = stmt.executeQuery()) {
 					while (rs.next()) {
 						rows.add(new PersonTableRowModel(

@@ -239,6 +239,65 @@ test('saving an edit updates the row in the table', async ({ page }) => {
   await page.waitForResponse(resp => isDetailsRowUrl(resp.url()));
 });
 
+test('Enter in the edit form saves', async ({ page }) => {
+  await page.goto(PAGE_URL);
+
+  // A row the other tests, which run at the same time, leave alone
+  const rowId = await page.locator('table tbody tr').nth(10).getAttribute('id');
+  await page.locator(`#${rowId}`).click();
+  await page.locator(`#${rowId}-details`).click();
+
+  const lastName = page.locator(`#${rowId}-edit input[name="lastName"]`);
+  await lastName.fill('SavedWithEnter');
+  await Promise.all([
+    page.waitForResponse(resp => resp.request().method() === 'PUT' && resp.status() === 200),
+    lastName.press('Enter'),
+  ]);
+
+  await expect(page.locator(`#${rowId}`).locator('td').nth(2)).toHaveText('SavedWithEnter');
+  await expect(page.locator(`#${rowId}-details`)).toBeVisible();
+  // htmx sent the form, the browser did not
+  expect(page.url()).toBe(PAGE_URL);
+});
+
+test('search ignores case and does not look at the street', async ({ page }) => {
+  await page.goto(PAGE_URL);
+  const row = page.locator('table tbody tr').nth(12);
+  const [firstName, street] = await Promise.all(
+    [1, 3].map(async i => (await row.locator('td').nth(i).textContent())!.trim())
+  );
+  const search = async (text: string) =>
+    (await page.request.get(BASE_URL + '/uiroute/PersonTable', { params: { search: text } })).text();
+
+  expect(await search(firstName.toUpperCase())).toContain(`<td>${firstName}</td>`);
+  expect(await search(firstName.toLowerCase())).toContain(`<td>${firstName}</td>`);
+  expect(await search(street)).toContain('<div>0 of total');
+});
+
+test('a wrong request gets a 4xx', async ({ request }) => {
+  const get = async (path: string) => (await request.get(BASE_URL + path)).status();
+  for (const route of ['PersonDetails', 'PersonDetailsCard', 'PersonDetailsRow', 'PersonRow', 'PersonEditor']) {
+    expect(await get(`/uiroute/${route}`), `${route} without id`).toBe(400);
+    expect(await get(`/uiroute/${route}?id=99999`), `${route} with unknown id`).toBe(404);
+  }
+
+  const put = async (id: number, form: Record<string, string>) =>
+    (await request.put(`${BASE_URL}/person/${id}`, { form })).status();
+  const all = { firstName: 'A', lastName: 'B', streetName: 'C' };
+  expect(await put(99999, all)).toBe(404);
+  for (const missing of Object.keys(all)) {
+    const form = Object.fromEntries(Object.entries(all).filter(([name]) => name !== missing));
+    expect(await put(15, form), `without ${missing}`).toBe(400);
+  }
+});
+
+test('the page loads without errors in the console', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
+  await page.goto(PAGE_URL, { waitUntil: 'networkidle' });
+  expect(errors).toEqual([]);
+});
+
 // Note: this test is destructive — it permanently deletes rows from the DB.
 // Run it last or against a fresh DB instance.
 test('bulk delete removes multiple selected rows', async ({ page }) => {

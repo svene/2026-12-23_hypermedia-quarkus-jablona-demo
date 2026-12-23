@@ -3,6 +3,7 @@ package dev.svenehrke.demo.inbound.web;
 import dev.svenehrke.demo.core.PeopleService;
 import io.github.svene.jablona.Html;
 import jakarta.inject.Inject;
+import jakarta.ws.rs.BadRequestException;
 import jakarta.ws.rs.GET;
 import jakarta.ws.rs.NotFoundException;
 import jakarta.ws.rs.Path;
@@ -42,11 +43,11 @@ public class PersonUIResource {
 		}
 		return switch (route) {
 			case Page -> PersonPage.render(new PersonPageModel(peopleService.personTableModel()));
-			case PersonDetails -> PersonDetails.render(peopleService.personDetailModel(id));
-			case PersonDetailsCard -> PersonDetailsCard.render(peopleService.personDetailModel(id));
-			case PersonDetailsRow -> PersonDetailsRow.render(peopleService.personDetailModel(id));
-			case PersonRow -> PersonRow.render(peopleService.personTableRowModel(id));
-			case PersonEditor -> PersonEditor.render(peopleService.personEditModel(id));
+			case PersonDetails -> PersonDetails.render(found(peopleService.personDetailModel(required(id))));
+			case PersonDetailsCard -> PersonDetailsCard.render(found(peopleService.personDetailModel(required(id))));
+			case PersonDetailsRow -> PersonDetailsRow.render(found(peopleService.personDetailModel(required(id))));
+			case PersonRow -> PersonRow.render(found(peopleService.personTableRowModel(required(id))));
+			case PersonEditor -> PersonEditor.render(found(peopleService.personEditModel(required(id))));
 			default -> throw new IllegalStateException(route + " is served by its own dedicated endpoint, not " + getClass().getSimpleName() + "#uiroute");
 		};
 	}
@@ -56,5 +57,15 @@ public class PersonUIResource {
 	@Produces(MediaType.TEXT_HTML)
 	public Html personTable(@QueryParam("search") String search) {
 		return PersonTable.render(peopleService.peopleForSearch(search));
+	}
+
+	private static int required(Integer id) {
+		if (id == null) throw new BadRequestException("id is missing");
+		return id;
+	}
+
+	private static <T> T found(T model) {
+		if (model == null) throw new NotFoundException("Unknown person");
+		return model;
 	}
 }

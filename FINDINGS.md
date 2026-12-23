@@ -66,7 +66,7 @@ Everything else passed without changes:
 
 In Jablona: none found.
 
-In the original, kept in the port unless noted:
+In the original, kept in the port unless noted, and fixed here since (see [After the port](#after-the-port)):
 
 - **Enter in the edit form discards the changes.** "< Back" is the first submit button of the form, so Enter presses it.
 - **Search** is case-sensitive, and it also finds street names although the field says "firstname or lastname".
@@ -82,7 +82,20 @@ methods that return `Html`, and `identifier(…)` instead of `PersonEventName.hy
 1537 requests to the app before and after gave the same status, headers and body (for the twelve 500s: status only),
 and all 13 Playwright tests pass. The table above was not measured again.
 
+Later that day the four bugs above that the port had kept were fixed, so **the app no longer sends the same bytes as the
+original**:
+
+- Enter in the edit form saves.
+- Search ignores case and looks only at first and last names.
+- An unknown `id` gives a 404, also for a `PUT`, which had answered 200. A missing `id` or form field gives a 400.
+- The page loads `dev.js` only in dev mode.
+
+Four new Playwright tests cover them. The unused files that the port had left were deleted: `QuarkusProfile`, `PageVM`,
+`UserVM`, `templates/home.html` and the old htmx, hyperscript and Alpine versions.
+
 ## How it was checked
+
+This is about the port, before the changes above.
 
 - **Responses**: 1550 requests to both apps gave the same status, headers and body (for the seven 500s: status only).
   They cover every fragment for all 150 people, searches, saves with markup, quotes, umlauts and emoji, and deletes.
@@ -101,5 +114,5 @@ and all 13 Playwright tests pass. The table above was not measured again.
 - Java 21 became 25, also in the Dockerfiles, because Jablona needs it.
 - The Playwright tests still need Node and TypeScript. Rewriting them in Java would have meant different tests.
 - Not taken over: `architecture.md`, `development.md`, `VARIANT-COMPARISON.md` and the IntelliJ run configurations.
-- Left as they were, though unused: `QuarkusProfile`, `PageVM`, `UserVM`, `templates/home.html`, old htmx, hyperscript and
-  Alpine versions.
+- Left as they were at first, though unused: `QuarkusProfile`, `PageVM`, `UserVM`, `templates/home.html`, old htmx,
+  hyperscript and Alpine versions.

@@ -31,7 +31,7 @@ export default defineConfig({
 
   /* Build and start a fresh Quarkus instance before every test run so the
      in-memory H2 database is always re-seeded from scratch.
-     reuseExistingServer: false kills any running instance first.
+     reuseExistingServer: false makes the run fail if something already uses port 8080.
      */
   webServer: {
     command: 'cd .. && mvn package -q -DskipTests && java -jar target/quarkus-app/quarkus-run.jar',
