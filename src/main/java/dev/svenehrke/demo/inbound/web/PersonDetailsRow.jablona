@@ -1,6 +1,8 @@
 package dev.svenehrke.demo.inbound.web;
 
-import io.github.svene.jhtml.Html;
+import static io.github.svene.jablona.Html.identifier;
+
+import io.github.svene.jablona.Html;
 
 final class PersonDetailsRow {
 
@@ -8,7 +10,7 @@ static Html render(PersonDetailModel vm) { return html`
 	<tr
 		id="row-${vm.id()}"
 		style="cursor: pointer"
-		_="on click halt the event then send ${PersonEventName.PersonDetailsRow_CloseCmd.hyperscript()}(id:${vm.id()})"
+		_="on click halt the event then send ${identifier(PersonEventName.PersonDetailsRow_CloseCmd)}(id:${vm.id()})"
 	>
 		<template
 			hx-trigger="${PersonEventName.PersonDetailsRow_CloseCmd}[detail.id == ${vm.id()}] from:'closest tr'"

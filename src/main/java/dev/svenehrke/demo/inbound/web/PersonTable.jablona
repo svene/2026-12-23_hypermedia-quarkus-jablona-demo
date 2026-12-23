@@ -1,8 +1,8 @@
 package dev.svenehrke.demo.inbound.web;
 
-import static io.github.svene.jhtml.Html.each;
+import static io.github.svene.jablona.Html.each;
 
-import io.github.svene.jhtml.Html;
+import io.github.svene.jablona.Html;
 
 final class PersonTable {
 

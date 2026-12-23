@@ -1,6 +1,8 @@
 package dev.svenehrke.demo.inbound.web;
 
-import io.github.svene.jhtml.Html;
+import static io.github.svene.jablona.Html.identifier;
+
+import io.github.svene.jablona.Html;
 
 final class PersonDetailsCard {
 
@@ -12,7 +14,7 @@ static Html render(PersonDetailModel vm) { return html`
 		hx-target="this"
 		hx-swap="outerHTML"
 		hx-get="${PersonRouteName.PersonEditor.url(vm.id())}"
-		_="on ${PersonEventName.PersonDetailsRow_CloseCmd.hyperscript()}(id) from <body/> if id == ${vm.id()} remove me end"
+		_="on ${identifier(PersonEventName.PersonDetailsRow_CloseCmd)}(id) from <body/> if id == ${vm.id()} remove me end"
 	>
 		<td colspan="5" style="padding-left: 30px">
 

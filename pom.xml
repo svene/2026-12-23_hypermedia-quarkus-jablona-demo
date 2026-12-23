@@ -2,12 +2,12 @@
 <project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
     <groupId>dev.svenehrke</groupId>
-    <artifactId>hypermedia-quarkus-jhtml-demo</artifactId>
+    <artifactId>hypermedia-quarkus-jablona-demo</artifactId>
     <version>1.0.0-SNAPSHOT</version>
 
     <properties>
         <compiler-plugin.version>3.14.1</compiler-plugin.version>
-        <jhtml.version>0.1.0-SNAPSHOT</jhtml.version>
+        <jablona.version>0.1.0</jablona.version>
         <maven.compiler.release>25</maven.compiler.release>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
@@ -33,13 +33,13 @@
     <dependencies>
         <dependency>
             <groupId>io.github.svene</groupId>
-            <artifactId>jhtml</artifactId>
-            <version>${jhtml.version}</version>
+            <artifactId>jablona</artifactId>
+            <version>${jablona.version}</version>
         </dependency>
         <dependency>
             <groupId>io.github.svene</groupId>
-            <artifactId>jhtml-quarkus</artifactId>
-            <version>${jhtml.version}</version>
+            <artifactId>jablona-quarkus</artifactId>
+            <version>${jablona.version}</version>
         </dependency>
         <dependency>
             <groupId>io.quarkus</groupId>
@@ -86,8 +86,8 @@
         <plugins>
             <plugin>
                 <groupId>io.github.svene</groupId>
-                <artifactId>jhtml-maven-plugin</artifactId>
-                <version>${jhtml.version}</version>
+                <artifactId>jablona-maven-plugin</artifactId>
+                <version>${jablona.version}</version>
                 <executions>
                     <execution>
                         <goals>

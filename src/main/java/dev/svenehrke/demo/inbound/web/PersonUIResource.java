@@ -1,7 +1,7 @@
 package dev.svenehrke.demo.inbound.web;
 
 import dev.svenehrke.demo.core.PeopleService;
-import io.github.svene.jhtml.Html;
+import io.github.svene.jablona.Html;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.GET;
 import jakarta.ws.rs.NotFoundException;
@@ -33,14 +33,14 @@ public class PersonUIResource {
 	@GET
 	@Path("/{name}")
 	@Produces(MediaType.TEXT_HTML)
-	public String uiroute(@PathParam("name") String name, @QueryParam("id") Integer id) {
+	public Html uiroute(@PathParam("name") String name, @QueryParam("id") Integer id) {
 		PersonRouteName route;
 		try {
 			route = PersonRouteName.valueOf(name);
 		} catch (IllegalArgumentException e) {
 			throw new NotFoundException("Unknown uiroute: " + name);
 		}
-		Html html = switch (route) {
+		return switch (route) {
 			case Page -> PersonPage.render(new PersonPageModel(peopleService.personTableModel()));
 			case PersonDetails -> PersonDetails.render(peopleService.personDetailModel(id));
 			case PersonDetailsCard -> PersonDetailsCard.render(peopleService.personDetailModel(id));
@@ -49,13 +49,12 @@ public class PersonUIResource {
 			case PersonEditor -> PersonEditor.render(peopleService.personEditModel(id));
 			default -> throw new IllegalStateException(route + " is served by its own dedicated endpoint, not " + getClass().getSimpleName() + "#uiroute");
 		};
-		return html.value();
 	}
 
 	@GET
 	@Path("/PersonTable")
 	@Produces(MediaType.TEXT_HTML)
-	public String personTable(@QueryParam("search") String search) {
-		return PersonTable.render(peopleService.peopleForSearch(search)).value();
+	public Html personTable(@QueryParam("search") String search) {
+		return PersonTable.render(peopleService.peopleForSearch(search));
 	}
 }

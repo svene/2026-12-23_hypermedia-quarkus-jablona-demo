@@ -1,6 +1,6 @@
 package dev.svenehrke.demo.inbound.web;
 
-import io.github.svene.jhtml.Html;
+import io.github.svene.jablona.Html;
 
 /**
  * htmx 4 only wires up hx-trigger on elements that also carry an action attribute (hx-get/post/etc); a bare

@@ -1,17 +1,20 @@
-# Findings: from Hono on GraalVM to jhtml
+# Findings: from Hono on GraalVM to Jablona
 
 Original: `2026-03-15_hypermedia-quarkus-graalvm-hono-demo` at `f23d547`, Quarkus 3.32.4.
-Port: jhtml 0.1.0-SNAPSHOT at `ef4b005`, Quarkus 3.40.2.1, Java 25.
+Port: Jablona 0.1.0-SNAPSHOT at `ef4b005`, then named jhtml, Quarkus 3.40.2.1, Java 25.
+
+This is the report of the port. The app has since moved to the released Jablona 0.1.0, see
+[After the port](#after-the-port).
 
 **The port sends the same bytes as the original.** The markup moved over unchanged; only the `${…}` had to be
-rewritten. One escaping rule got in the way, in three places, and one `raw` solved it. I found no wrong output from jhtml.
+rewritten. One escaping rule got in the way, in three places, and one `raw` solved it. I found no wrong output from Jablona.
 
 ## Before and after
 
 | | Before | After |
 |---|---|---|
 | Lines of code, without tests | 1585 | 1075 |
-| – templates (before: with routes, entry point, watcher) | 410 TypeScript | 261 jhtml |
+| – templates (before: with routes, entry point, watcher) | 410 TypeScript | 261 Jablona |
 | – JS engine, pool, live reload | 285 | 23 |
 | – other Java | 563 | 563 |
 | – `pom.xml` | 245 | 162 |
@@ -24,14 +27,14 @@ rewritten. One escaping rule got in the way, in three places, and one `raw` solv
   Before is `mvn process-classes`, `npm run build`, `mvn package`, without `npm ci`. After is `mvn package`.
 - The two run different Quarkus versions, so not all of the difference has to come from the templates.
 
-## What was awkward in jhtml
+## What was awkward in Jablona
 
 - **A class around every template.** `final class X { static Html render(…) { return html`…`; } }` where TypeScript has
   one exported function.
 - **`Html` is not a response.** Quarkus does not know the type, so each resource method ends in `.value()` and returns a
-  `String`. A `MessageBodyWriter<Html>` in `jhtml-quarkus` would fix that.
+  `String`. A `MessageBodyWriter<Html>` in `jablona-quarkus` would fix that. *Fixed in 0.1.0.*
 - **Template errors in dev mode name two files.** The browser shows a Java compile error in
-  `target/generated-sources/…/PersonTable.java`. The real message, with the `.jhtml` name and line, is inside it.
+  `target/generated-sources/…/PersonTable.java`. The real message, with the `.jablona` name and line, is inside it.
 - **Automatic browser reload is up to the application.** Quarkus looks for changes only when a request comes in. The
   original pushed an event when its bundle changed; here `dev.js` asks `/dev-reload` every second. A change showed after
   about 3 s. A template error shows by itself, too, but after the repair Quarkus's error page needs a manual reload.
@@ -51,7 +54,7 @@ _="on click halt the event then send ${PersonEventName.PersonDetailsRow_CloseCmd
 `_` takes only numbers and booleans, so the event name does not compile. The error is javac's
 `no suitable method found for js(…)`, which does not say what to do. `PersonEventName.hyperscript()` returns
 `Html.raw(name())`. This is the only `raw` in the app, and it is safe because a name is a Java identifier. A way to pass
-an enum constant or an identifier as code would avoid it.
+an enum constant or an identifier as code would avoid it. *0.1.0 has `identifier(…)` for this.*
 
 Everything else passed without changes:
 
@@ -61,7 +64,7 @@ Everything else passed without changes:
 
 ## Bugs
 
-In jhtml: none found.
+In Jablona: none found.
 
 In the original, kept in the port unless noted:
 
@@ -71,6 +74,13 @@ In the original, kept in the port unless noted:
 - **`/dev-reload` is a 404 outside dev mode**, an error in the console of every page load.
 - **A clean checkout does not build** with the documented order, `npm run build` first: esbuild needs
   `web-api-consts.ts`, which Maven generates. Gone in the port.
+
+## After the port
+
+On 2026-12-23 the app moved to Jablona 0.1.0: new names for the packages, artifacts and files (`.jablona`), resource
+methods that return `Html`, and `identifier(…)` instead of `PersonEventName.hyperscript()`. No `raw` is left.
+1537 requests to the app before and after gave the same status, headers and body (for the twelve 500s: status only),
+and all 13 Playwright tests pass. The table above was not measured again.
 
 ## How it was checked
 
@@ -88,7 +98,7 @@ In the original, kept in the port unless noted:
 - `JTSPersonRouteName`, `JTSPersonEventName` and `HonoWebApiSharedConsts` are now `PersonRouteName`, `PersonEventName` and
   `WebApiConsts`, as there is no TypeScript side any more. Their values are the same.
 - `/js/dev.js` and what `/dev-reload` sends in dev mode, see above.
-- Java 21 became 25, also in the Dockerfiles, because jhtml needs it.
+- Java 21 became 25, also in the Dockerfiles, because Jablona needs it.
 - The Playwright tests still need Node and TypeScript. Rewriting them in Java would have meant different tests.
 - Not taken over: `architecture.md`, `development.md`, `VARIANT-COMPARISON.md` and the IntelliJ run configurations.
 - Left as they were, though unused: `QuarkusProfile`, `PageVM`, `UserVM`, `templates/home.html`, old htmx, hyperscript and

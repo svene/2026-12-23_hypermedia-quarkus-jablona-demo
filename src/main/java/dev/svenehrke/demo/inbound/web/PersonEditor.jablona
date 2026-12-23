@@ -1,6 +1,8 @@
 package dev.svenehrke.demo.inbound.web;
 
-import io.github.svene.jhtml.Html;
+import static io.github.svene.jablona.Html.identifier;
+
+import io.github.svene.jablona.Html;
 
 /**
  * The Save button PUTs to updatePerson and expects the backend to answer with a PERSON_UPDATED(id) event;
@@ -56,7 +58,7 @@ static Html render(PersonEditModel vm) { return html`
 					<nav class="level">
 						<button
 							class="level-item button"
-							_="on click halt the event then send ${PersonEventName.PersonEditor_CloseRequested.hyperscript()}(id:${vm.id()})"
+							_="on click halt the event then send ${identifier(PersonEventName.PersonEditor_CloseRequested)}(id:${vm.id()})"
 						>&lt; Back
 						</button>
 						<button

@@ -1,6 +1,6 @@
 package dev.svenehrke.demo.inbound.web;
 
-import io.github.svene.jhtml.Html;
+import io.github.svene.jablona.Html;
 
 final class PersonDetails {
 

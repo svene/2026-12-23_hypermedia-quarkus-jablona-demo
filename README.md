@@ -1,12 +1,12 @@
-# hypermedia-quarkus-jhtml-demo
+# hypermedia-quarkus-jablona-demo
 
-The person app of `2026-03-15_hypermedia-quarkus-graalvm-hono-demo`, with its templates in
-[jhtml](../2026-12-22_jhtml/README.md) instead of TypeScript and Hono on GraalVM. Quarkus renders HTML, htmx and
+The person app of [2026-03-15_hypermedia-quarkus-graalvm-hono-demo](https://github.com/svene/2026-03-15_hypermedia-quarkus-graalvm-hono-demo),
+with its templates in [Jablona](https://github.com/svene/jablona) instead of TypeScript and Hono on GraalVM. Quarkus renders HTML, htmx and
 hyperscript swap fragments, Alpine does dark mode. What the port taught: [FINDINGS.md](FINDINGS.md).
 
 ## Use
 
-Needs Java 25, and jhtml in the local Maven repository (`mvn install` in `../2026-12-22_jhtml`).
+Needs Java 25.
 
 | | |
 |---|---|
@@ -21,7 +21,7 @@ port 8080 with a freshly seeded in-memory database.
 
 In `src/main/java/dev/svenehrke/demo/inbound/web`:
 
-- `*.jhtml`: one template per component, next to the view models (`*Model.java`) they take.
+- `*.jablona`: one template per component, next to the view models (`*Model.java`) they take.
 - `PersonUIResource`: the component URLs, `/uiroute/{name}`; the names and URLs are in `PersonRouteName`.
 - `PersonActionResource`: save (`PUT /person/{id}`) and bulk delete (`DELETE /delete`); the paths are in `WebApiConsts`.
 - `PersonEventName`: the events that tie the rows together. After a save the server sends `PERSON_UPDATED` in
