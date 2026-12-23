@@ -91,7 +91,7 @@ original**:
 - The page loads `dev.js` only in dev mode.
 
 Four new Playwright tests cover them. The unused files that the port had left were deleted: `QuarkusProfile`, `PageVM`,
-`UserVM`, `templates/home.html` and the old htmx, hyperscript and Alpine versions.
+`UserVM`, `templates/home.html`, the htmx extension `path-params.js` and the old htmx, hyperscript and Alpine versions.
 
 ## How it was checked
 
